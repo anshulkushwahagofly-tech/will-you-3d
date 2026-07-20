@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ek Sawaal 💌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --midnight:#1a0e2e;
+    --midnight-deep:#0c0614;
+    --rose:#ff6f9c;
+    --rose-soft:#ffb3c6;
+    --gold:#f3c969;
+    --lavender:#c9a7f2;
+    --paper:#fff7f2;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html,body{
+    height:100%;
+    background: radial-gradient(ellipse at 50% 15%, #331d54 0%, var(--midnight) 45%, var(--midnight-deep) 100%);
+    font-family:'Quicksand', sans-serif;
+    color: var(--paper);
+    overflow:hidden;
+  }
+
+  /* ---------- parallax star / depth layers ---------- */
+  #stars{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+  .star{
+    position:absolute; border-radius:50%; background:var(--paper);
+    animation: twinkle 3s ease-in-out infinite;
+    opacity:0.6;
+  }
+  @keyframes twinkle{
+    0%,100%{ opacity:0.15; transform:scale(0.8);}
+    50%{ opacity:0.9; transform:scale(1.15);}
+  }
+
+  .depth-layer{ position:fixed; inset:0; z-index:0; pointer-events:none; transition: transform 0.15s ease-out; }
+
+  .drift-heart{
+    position:absolute; pointer-events:none;
+    animation: driftUp linear infinite;
+  }
+  @keyframes driftUp{
+    0%{ transform: translateY(115vh) translateX(0) rotate(0deg); }
+    100%{ transform: translateY(-15vh) translateX(24px) rotate(24deg); }
+  }
+
+  /* ---------- stage with real perspective ---------- */
+  .stage{
+    position:relative; z-index:3;
+    height:100vh; width:100vw;
+    display:flex; align-items:center; justify-content:center;
+    perspective: 1600px;
+  }
+
+  .scene{
+    display:none;
+    flex-direction:column; align-items:center; text-align:center;
+    padding: 44px 34px;
+    width:min(560px, 90vw);
+    max-height: 86vh;
+    overflow-y:auto;
+    overflow-x:hidden;
+    border-radius: 28px;
+    background: linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02));
+    border: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(18px);
+    box-shadow:
+      0 30px 60px -20px rgba(0,0,0,0.55),
+      0 0 0 1px rgba(255,255,255,0.03) inset,
+      0 1px 0 rgba(255,255,255,0.18) inset;
+    transform-style: preserve-3d;
+    transform: rotateX(0deg) rotateY(0deg);
+    will-change: transform;
+    animation: sceneIn 0.75s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .scene.active{ display:flex; }
+
+  @keyframes sceneIn{
+    from{ opacity:0; transform: translateY(30px) rotateX(18deg) scale(0.92); }
+    to{ opacity:1; transform: translateY(0) rotateX(0) scale(1); }
+  }
+
+  /* ---------- heart: fixed-size stage so it never overlaps text ---------- */
+  .heart-stage{
+    position:relative;
+    width:100%;
+    height:150px;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom: 18px;
+    z-index:1;
+  }
+  .heart-3d{
+    width:130px; height:118px;
+    position:relative;
+    transform-style:preserve-3d;
+    animation: heartSpin 7s ease-in-out infinite;
+  }
+  @keyframes heartSpin{
+    0%,100%{ transform: rotateY(0deg) rotateX(8deg) translateZ(0px) scale(1); }
+    50%{ transform: rotateY(360deg) rotateX(-6deg) translateZ(10px) scale(1.04); }
+  }
+  .heart-3d .lobe{
+    position:absolute; width:72px; height:114px;
+    border-radius:44px 44px 0 0;
+  }
+  .heart-3d .lobe.left{
+    left:0; transform-origin:100% 100%;
+    transform: rotate(45deg) translateZ(6px);
+    background: linear-gradient(155deg, #ff89ac 0%, var(--rose) 55%, #d9436f 100%);
+    box-shadow: 0 18px 40px -8px rgba(255,111,156,0.5);
+  }
+  .heart-3d .lobe.right{
+    left:66px; transform-origin:0 100%;
+    transform: rotate(-45deg) translateZ(-6px);
+    background: linear-gradient(200deg, #ff5f95 0%, #d9436f 60%, #b52f5c 100%);
+    box-shadow: 0 18px 40px -8px rgba(217,67,111,0.5);
+  }
+  .heart-3d .shine{
+    position:absolute; width:22px; height:38px; top:14px; left:22px;
+    background: rgba(255,255,255,0.55); border-radius:50%;
+    filter: blur(6px); transform: translateZ(10px) rotate(-20deg);
+  }
+  .heart-3d .shadow-blob{
+    position:absolute; bottom:-16px; left:50%; width:86px; height:14px;
+    background: radial-gradient(ellipse, rgba(0,0,0,0.4), transparent 70%);
+    transform: translateX(-50%) translateZ(-40px);
+    filter: blur(2px);
+  }
+
+  .eyebrow{
+    position:relative; z-index:2;
+    font-size:0.72rem; letter-spacing:0.32em; text-transform:uppercase;
+    color: var(--lavender); margin-bottom:10px; font-weight:600;
+  }
+
+  h1{
+    position:relative; z-index:2;
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    line-height:1.25;
+    margin-bottom: 10px;
+    text-shadow: 0 4px 30px rgba(255,111,156,0.3);
+  }
+  h1 em{ color: var(--gold); font-style:italic; }
+
+  p.sub{
+    position:relative; z-index:2;
+    font-size:0.98rem; color: var(--rose-soft); margin-bottom:28px;
+    max-width: 420px; line-height:1.6;
+  }
+
+  .btn-row{
+    position:relative; z-index:2;
+    display:flex; gap:18px; align-items:center; justify-content:center;
+    flex-wrap:wrap; min-height:70px; width:100%;
+  }
+
+  button{
+    font-family:'Quicksand', sans-serif; font-weight:700; font-size:1rem;
+    padding: 14px 34px; border-radius: 999px; border:none; cursor:pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    letter-spacing:0.02em;
+    transform-style:preserve-3d;
+  }
+
+  .btn-yes{
+    background: linear-gradient(135deg, var(--rose) 0%, #e6497a 100%);
+    color: var(--paper);
+    box-shadow: 0 10px 28px -8px rgba(255,111,156,0.7), 0 2px 0 rgba(255,255,255,0.35) inset;
+  }
+  .btn-yes:hover{ transform: translateY(-4px) translateZ(12px) scale(1.05); box-shadow: 0 20px 38px -8px rgba(255,111,156,0.9); }
+
+  .btn-no{
+    background: rgba(255,255,255,0.08);
+    color: var(--paper);
+    border: 1px solid rgba(255,255,255,0.25);
+    position:relative;
+  }
+  .btn-no:hover{ background: rgba(255,255,255,0.14); }
+
+  .progress{ position:relative; z-index:2; display:flex; gap:8px; margin-top:32px; }
+  .dot{ width:8px; height:8px; border-radius:50%; background: rgba(255,255,255,0.2); transition: all 0.4s ease; }
+  .dot.done{ background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+  .dot.now{ background: var(--rose); width:22px; border-radius:5px; }
+
+  /* ---------- landing scene ---------- */
+  #scene-landing{ padding-top: 54px; padding-bottom: 50px; }
+  .landing-heart-stage{
+    height: 190px;
+  }
+  #scene-landing .heart-3d{ width:168px; height:152px; animation: heartSpinBig 6s ease-in-out infinite; }
+  @keyframes heartSpinBig{
+    0%,100%{ transform: rotateY(0deg) rotateX(10deg) translateZ(0px) scale(1); }
+    50%{ transform: rotateY(360deg) rotateX(-8deg) translateZ(20px) scale(1.08); }
+  }
+  #scene-landing .lobe{ width:94px; height:148px; }
+  #scene-landing .lobe.right{ left:86px; }
+
+  .landing-title{
+    font-family:'Cormorant Garamond', serif; font-weight:600;
+    font-size: clamp(2rem, 6vw, 3rem);
+    line-height:1.2; margin-bottom:14px;
+    background: linear-gradient(120deg, var(--paper) 20%, var(--gold) 50%, var(--rose-soft) 80%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    background-size:200% auto;
+    animation: shimmer 4s linear infinite;
+    position:relative; z-index:2;
+  }
+  @keyframes shimmer{ to{ background-position: 200% center; } }
+
+  .orbit-ring{
+    position:absolute; inset:0; margin:auto; width:230px; height:230px;
+    border: 1px dashed rgba(255,255,255,0.15); border-radius:50%;
+    animation: spinRing 14s linear infinite;
+    transform-style:preserve-3d;
+  }
+  @keyframes spinRing{ to{ transform: rotate(360deg); } }
+  .orbit-ring span{
+    position:absolute; font-size:14px; top:-7px; left:50%;
+    transform: translateX(-50%);
+  }
+
+  .start-btn{
+    margin-top:10px;
+  }
+
+  /* ---------- music control ---------- */
+  .music-toggle{
+    position: fixed; top:20px; right:20px; z-index:10;
+    width:52px; height:52px; border-radius:50%;
+    background: linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.05));
+    border: 1px solid rgba(255,255,255,0.25);
+    backdrop-filter: blur(10px);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:1.3rem;
+    box-shadow: 0 10px 24px -8px rgba(0,0,0,0.5);
+    transition: transform 0.2s ease;
+  }
+  .music-toggle:hover{ transform: scale(1.08); }
+  .music-toggle.playing{ animation: pulseDisc 2.2s linear infinite; }
+  @keyframes pulseDisc{
+    0%{ box-shadow: 0 10px 24px -8px rgba(255,111,156,0.4); }
+    50%{ box-shadow: 0 10px 30px -4px rgba(255,111,156,0.75); }
+    100%{ box-shadow: 0 10px 24px -8px rgba(255,111,156,0.4); }
+  }
+
+  /* ---------- results section ---------- */
+  .results-list{ position:relative; z-index:2; width:100%; display:flex; flex-direction:column; gap:14px; margin: 8px 0 30px; }
+  .result-card{
+    display:flex; align-items:center; gap:14px; text-align:left;
+    padding: 16px 18px; border-radius:16px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03));
+    border: 1px solid rgba(255,255,255,0.1);
+    transform: translateX(-24px) rotateY(-10deg);
+    opacity:0;
+    animation: resultIn 0.6s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  .result-card:nth-child(1){ animation-delay: 0.15s; }
+  .result-card:nth-child(2){ animation-delay: 0.45s; }
+  .result-card:nth-child(3){ animation-delay: 0.75s; }
+  @keyframes resultIn{ to{ transform: translateX(0) rotateY(0deg); opacity:1; } }
+  .result-badge{
+    flex-shrink:0; width:38px; height:38px; border-radius:50%;
+    background: linear-gradient(135deg, var(--gold), #e0a63f);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.1rem; box-shadow: 0 6px 16px -4px rgba(243,201,105,0.6);
+  }
+  .result-text{ flex:1; }
+  .result-q{ font-size:0.78rem; color: var(--lavender); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:3px; }
+  .result-a{ font-family:'Cormorant Garamond', serif; font-size:1.15rem; font-weight:600; color: var(--paper); }
+  .result-a span{ color: var(--rose-soft); }
+
+  /* ---------- finale ---------- */
+  #scene-final .heart-stage{ height:190px; }
+  #scene-final .heart-3d{ width:168px; height:152px; }
+  #scene-final .lobe{ width:94px; height:148px; }
+  #scene-final .lobe.right{ left:86px; }
+
+  .final-note{ position:relative; z-index:2; font-family:'Cormorant Garamond', serif; font-style:italic; font-size:1.15rem; color: var(--gold); margin-top:14px; max-width:420px; }
+  .signature{ position:relative; z-index:2; margin-top: 24px; font-size:0.85rem; color: rgba(255,255,255,0.45); letter-spacing:0.05em; }
+
+  .confetti-piece{
+    position:fixed; top:-10px; z-index:6; pointer-events:none;
+    border-radius:2px; animation: fall linear forwards;
+  }
+  @keyframes fall{ to{ transform: translateY(110vh) rotate(540deg); opacity:0.9; } }
+
+  @media (prefers-reduced-motion: reduce){
+    .heart-3d, .drift-heart, .star, .scene, .landing-title, .orbit-ring{ animation: none !important; }
+  }
+
+  @media (max-width:480px){
+    .btn-row{ gap:12px; }
+    button{ padding:13px 26px; font-size:0.92rem; }
+    .scene{ padding: 34px 22px; }
+    .orbit-ring{ width:180px; height:180px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+<div class="depth-layer" id="layer-far"></div>
+<div class="depth-layer" id="layer-mid"></div>
+<div class="depth-layer" id="layer-near"></div>
+
+<button class="music-toggle" id="music-toggle" title="Gaana chalao/roko">🎵</button>
+
+<div class="stage" id="stage">
+
+  <!-- LANDING -->
+  <section class="scene active" id="scene-landing">
+    <div class="orbit-ring"><span>✨</span></div>
+    <div class="eyebrow">Tumhare Liye</div>
+    <div class="heart-stage landing-heart-stage">
+      <div class="heart-3d"><div class="lobe left"></div><div class="lobe right"></div><div class="shine"></div><div class="shadow-blob"></div></div>
+    </div>
+    <h1 class="landing-title">Ek Chhota Sa<br>Safar Shuru Karte Hain</h1>
+    <p class="sub">3 sawaal hain, 3 pal hain — bas thoda dil khol ke aana.</p>
+    <button class="btn-yes start-btn" id="start-btn">Shuru Karo 💫</button>
+  </section>
+
+  <!-- ROUND 1 -->
+  <section class="scene" id="scene-1" data-round="1">
+    <div class="eyebrow">Ek Chhota Sa Sawaal · 01</div>
+    <div class="heart-stage"><div class="heart-3d"><div class="lobe left"></div><div class="lobe right"></div><div class="shine"></div><div class="shadow-blob"></div></div></div>
+    <h1>Kya tum <em>meri</em> ho,<br>hamesha ke liye?</h1>
+    <p class="sub">Sochke jawab dena zaroori nahi — dil se bas ek click kar do.</p>
+    <div class="btn-row">
+      <button class="btn-yes" data-round="1" data-q="Kya tum meri ho, hamesha ke liye?">Haan, hoon 💗</button>
+      <button class="btn-no" id="no-btn-1">Sochne do 🤔</button>
+    </div>
+    <div class="progress"><div class="dot now"></div><div class="dot"></div><div class="dot"></div></div>
+  </section>
+
+  <!-- ROUND 2 -->
+  <section class="scene" id="scene-2" data-round="2">
+    <div class="eyebrow">Accha Chalo, Ek Aur · 02</div>
+    <div class="heart-stage"><div class="heart-3d"><div class="lobe left"></div><div class="lobe right"></div><div class="shine"></div><div class="shadow-blob"></div></div></div>
+    <h1>Kya tum <em>hamesha</em><br>mera saath dogi?</h1>
+    <p class="sub">Achhe din ho ya bure, bas yeh confirm karna hai.</p>
+    <div class="btn-row">
+      <button class="btn-yes" data-round="2" data-q="Kya tum hamesha mera saath dogi?">Bilkul, hamesha 💕</button>
+      <button class="btn-no" id="no-btn-2">Depend karta hai</button>
+    </div>
+    <div class="progress"><div class="dot done"></div><div class="dot now"></div><div class="dot"></div></div>
+  </section>
+
+  <!-- ROUND 3 -->
+  <section class="scene" id="scene-3" data-round="3">
+    <div class="eyebrow">Aakhri Sawaal · 03</div>
+    <div class="heart-stage"><div class="heart-3d"><div class="lobe left"></div><div class="lobe right"></div><div class="shine"></div><div class="shadow-blob"></div></div></div>
+    <h1>Kya tum mujhse<br><em>utna hi</em> pyaar karti ho?</h1>
+    <p class="sub">Jitna main tumse karta hoon, uske barabar — ya thoda zyada bhi chalega.</p>
+    <div class="btn-row">
+      <button class="btn-yes" data-round="3" data-q="Kya tum mujhse utna hi pyaar karti ho?">Utna aur usse zyada 🥰</button>
+      <button class="btn-no" id="no-btn-3">Compare kaise karoon</button>
+    </div>
+    <div class="progress"><div class="dot done"></div><div class="dot done"></div><div class="dot now"></div></div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="scene" id="scene-results">
+    <div class="eyebrow">Tumhare Jawab</div>
+    <h1>Teeno sawaalon ka<br><em>result</em> yeh raha</h1>
+    <p class="sub">Har sawaal pe tumne dil se "Haan" hi kaha — official ho gaya.</p>
+    <div class="results-list" id="results-list"></div>
+    <button class="btn-yes" id="see-final-btn">Aage dekho 💌</button>
+  </section>
+
+  <!-- FINAL -->
+  <section class="scene" id="scene-final">
+    <div class="eyebrow">Toh Ab Yeh Pakka Hai</div>
+    <div class="heart-stage"><div class="heart-3d"><div class="lobe left"></div><div class="lobe right"></div><div class="shine"></div><div class="shadow-blob"></div></div></div>
+    <h1>Teeno baar <em>haan</em>.<br>Mera din ban gaya. 💌</h1>
+    <p class="sub">Ab yeh official hai — court mein bhi maan liya jayega. Love you!</p>
+    <p class="final-note">— tumhara/tumhari, hamesha</p>
+    <div class="signature">made with 3 accepted "yes"es</div>
+  </section>
+
+</div>
+
+<script>
+  // ---------- starfield ----------
+  const starsWrap = document.getElementById('stars');
+  const STAR_COUNT = 70;
+  for (let i = 0; i < STAR_COUNT; i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 1;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.top = Math.random() * 100 + 'vh';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.animationDelay = (Math.random() * 3) + 's';
+    starsWrap.appendChild(s);
+  }
+
+  // drifting hearts split across 3 parallax depth layers
+  const layers = [
+    { el: document.getElementById('layer-far'), count: 6, size: [8, 14], opacity: 0.15, depth: 0.15 },
+    { el: document.getElementById('layer-mid'), count: 8, size: [12, 20], opacity: 0.22, depth: 0.35 },
+    { el: document.getElementById('layer-near'), count: 6, size: [18, 30], opacity: 0.3, depth: 0.6 }
+  ];
+  layers.forEach(layer => {
+    for (let i = 0; i < layer.count; i++){
+      const h = document.createElement('div');
+      h.className = 'drift-heart';
+      h.textContent = '♥';
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.fontSize = (Math.random() * (layer.size[1]-layer.size[0]) + layer.size[0]) + 'px';
+      h.style.color = Math.random() > 0.5 ? '#ff6f9c' : '#c9a7f2';
+      h.style.opacity = layer.opacity;
+      h.style.animationDuration = (Math.random() * 10 + 12) + 's';
+      h.style.animationDelay = (Math.random() * 10) + 's';
+      layer.el.appendChild(h);
+    }
+  });
+
+  // mouse-driven 3D parallax across depth layers + active card tilt
+  document.addEventListener('mousemove', (e) => {
+    const px = (e.clientX / window.innerWidth) - 0.5;
+    const py = (e.clientY / window.innerHeight) - 0.5;
+
+    layers.forEach(layer => {
+      const shift = layer.depth * 40;
+      layer.el.style.transform = `translate(${-px * shift}px, ${-py * shift}px)`;
+    });
+
+    const activeScene = document.querySelector('.scene.active');
+    if (activeScene){
+      const rotY = px * 8;
+      const rotX = -py * 8;
+      activeScene.style.transform = `rotateY(${rotY}deg) rotateX(${rotX}deg)`;
+    }
+  });
+
+  // ---------- scene navigation ----------
+  const answers = [];
+
+  function goToScene(id){
+    document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+    const next = document.getElementById(id);
+    next.classList.add('active');
+    next.style.transform = 'rotateY(0deg) rotateX(0deg)';
+  }
+
+  document.getElementById('start-btn').addEventListener('click', () => goToScene('scene-1'));
+
+  function wireRound(round, nextSceneId){
+    const yesBtn = document.querySelector(`.btn-yes[data-round="${round}"]`);
+    const noBtn = document.getElementById(`no-btn-${round}`);
+    const question = yesBtn.getAttribute('data-q');
+
+    const accept = () => {
+      answers.push({ q: question, a: 'Haan 💛' });
+      goToScene(nextSceneId);
+    };
+    yesBtn.addEventListener('click', accept);
+    noBtn.addEventListener('click', accept);
+
+    noBtn.addEventListener('mouseenter', () => {
+      const dx = (Math.random() - 0.5) * 90;
+      const dy = (Math.random() - 0.5) * 40;
+      noBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+    noBtn.addEventListener('mouseleave', () => {
+      noBtn.style.transform = 'translate(0,0)';
+    });
+  }
+
+  wireRound(1, 'scene-2');
+  wireRound(2, 'scene-3');
+  wireRound(3, 'scene-results');
+
+  // build results section once all 3 answered
+  const resultsScene = document.getElementById('scene-results');
+  const resultsList = document.getElementById('results-list');
+  const resultsObserver = new MutationObserver(() => {
+    if (resultsScene.classList.contains('active') && resultsList.children.length === 0){
+      answers.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'result-card';
+        card.innerHTML = `
+          <div class="result-badge">💛</div>
+          <div class="result-text">
+            <div class="result-q">${item.q}</div>
+            <div class="result-a">Jawab: <span>${item.a}</span></div>
+          </div>`;
+        resultsList.appendChild(card);
+      });
+    }
+  });
+  resultsObserver.observe(resultsScene, { attributes:true, attributeFilter:['class'] });
+
+  document.getElementById('see-final-btn').addEventListener('click', () => goToScene('scene-final'));
+
+  // confetti on final scene
+  const finalScene = document.getElementById('scene-final');
+  const finalObserver = new MutationObserver(() => {
+    if (finalScene.classList.contains('active')){
+      burstConfetti();
+      finalObserver.disconnect();
+    }
+  });
+  finalObserver.observe(finalScene, { attributes:true, attributeFilter:['class'] });
+
+  function burstConfetti(){
+    const colors = ['#ff6f9c', '#f3c969', '#c9a7f2', '#fff7f2'];
+    for (let i = 0; i < 60; i++){
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.width = (Math.random() * 6 + 5) + 'px';
+      c.style.height = (Math.random() * 10 + 6) + 'px';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
+      c.style.animationDelay = (Math.random() * 0.6) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 5000);
+    }
+  }
+
+  // ---------- original generated melody (no external file needed) ----------
+  // A soft, looping romantic piano-like tune, synthesized live via Web Audio API.
+  // Fully original / license-free — nothing downloaded, nothing copyrighted.
+  const musicBtn = document.getElementById('music-toggle');
+  let audioCtx = null;
+  let masterGain = null;
+  let playing = false;
+  let loopTimer = null;
+
+  // note frequencies (just the ones we need)
+  const NOTE = {
+    C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00, B4:493.88,
+    C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880.00
+  };
+
+  // simple 16-step romantic melody, [note, beat-length]. null = rest.
+  const melody = [
+    [NOTE.E4, 0.75],[NOTE.G4, 0.75],[NOTE.A4, 1],[NOTE.G4, 0.5],
+    [NOTE.E4, 1],[null, 0.5],[NOTE.C4, 0.75],[NOTE.E4, 0.75],
+    [NOTE.D4, 1.25],[null, 0.5],[NOTE.E4, 0.75],[NOTE.G4, 0.75],
+    [NOTE.A4, 0.75],[NOTE.G4, 0.75],[NOTE.E4, 1.5],[null, 1]
+  ];
+  const BEAT = 0.42; // seconds per beat unit
+
+  function playNote(freq, startTime, duration){
+    const osc = audioCtx.createOscillator();
+    const noteGain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+
+    // soft attack / release envelope so it sounds gentle, not beepy
+    noteGain.gain.setValueAtTime(0, startTime);
+    noteGain.gain.linearRampToValueAtTime(0.22, startTime + 0.05);
+    noteGain.gain.linearRampToValueAtTime(0.16, startTime + duration * 0.6);
+    noteGain.gain.linearRampToValueAtTime(0, startTime + duration);
+
+    // add a soft octave-up harmonic for a warmer, less flat tone
+    const osc2 = audioCtx.createOscillator();
+    osc2.type = 'sine';
+    osc2.frequency.value = freq * 2;
+    const harmGain = audioCtx.createGain();
+    harmGain.gain.setValueAtTime(0.05, startTime);
+    harmGain.gain.linearRampToValueAtTime(0, startTime + duration);
+
+    osc.connect(noteGain).connect(masterGain);
+    osc2.connect(harmGain).connect(masterGain);
+
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.05);
+    osc2.start(startTime);
+    osc2.stop(startTime + duration + 0.05);
+  }
+
+  function scheduleLoop(){
+    let t = audioCtx.currentTime + 0.1;
+    melody.forEach(([freq, beats]) => {
+      const dur = beats * BEAT;
+      if (freq) playNote(freq, t, dur * 0.92);
+      t += dur;
+    });
+    const loopLength = melody.reduce((sum, [, beats]) => sum + beats, 0) * BEAT;
+    loopTimer = setTimeout(scheduleLoop, loopLength * 1000);
+  }
+
+  musicBtn.addEventListener('click', () => {
+    if (!playing){
+      if (!audioCtx){
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.5;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      scheduleLoop();
+      playing = true;
+      musicBtn.textContent = '⏸️';
+      musicBtn.classList.add('playing');
+    } else {
+      clearTimeout(loopTimer);
+      if (audioCtx) audioCtx.suspend();
+      playing = false;
+      musicBtn.textContent = '🎵';
+      musicBtn.classList.remove('playing');
+    }
+  });
+</script>
+</body>
+</html>
